@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Surprise for You</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: #fff9e6; /* yellowish cream */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Georgia', serif;
+      overflow: hidden;
+      text-align: center;
+      flex-direction: column;
+      cursor: default;
+    }
+
+    #statement {
+      font-size: 26px;
+      color: #333;
+      font-weight: normal;
+      margin-bottom: 15px;
+      cursor: pointer;
+    }
+
+    #bouquet {
+      max-width: 500px;
+      width: 90%;
+      display: none;
+      z-index: 1;
+      border-radius: 15px;
+      margin-top: 20px;
+      position: relative;
+    }
+
+    .petal {
+      position: absolute;
+      width: 25px;
+      pointer-events: none;
+      transform-origin: center;
+      filter: drop-shadow(0 0 5px rgba(255,180,200,0.7));
+      opacity: 0.9;
+      animation: shimmer 2s infinite alternate;
+      z-index: 2; /* always over bouquet */
+    }
+
+    @keyframes shimmer {
+      0% { opacity: 0.8; }
+      100% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="statement" onclick="showBouquet()">Click the flower to see your surprise</div>
+
+<img src="bouquet.png" id="bouquet" alt="Bouquet">
+
+<audio id="song" src="love.mp3" loop></audio>
+
+<script>
+  const petals = ['petal1.png','petal2.png','petal3.png'];
+  let petalsStarted = false;
+
+  function startPetals() {
+    if(petalsStarted) return;
+    petalsStarted = true;
+    for(let i=0;i<80;i++){ // more petals
+      const petal = document.createElement('img');
+      petal.src = petals[Math.floor(Math.random()*petals.length)];
+      petal.className = 'petal';
+      petal.style.left = Math.random()*window.innerWidth + 'px';
+      petal.style.top = -50 + 'px';
+      petal.style.transform = `rotate(${Math.random()*360}deg)`;
+      document.body.appendChild(petal);
+      floatPetal(petal);
+    }
+  }
+
+  function floatPetal(petal){
+    let y = parseFloat(petal.style.top);
+    let x = parseFloat(petal.style.left);
+    let angle = parseFloat(petal.style.transform.replace('rotate(','').replace('deg)',''));
+    const speedY = 0.5 + Math.random()*1;
+    const speedX = (Math.random()-0.5)*0.5;
+    const rotateSpeed = (Math.random()-0.5)*1;
+
+    function move(){
+      y += speedY;
+      x += speedX + Math.sin(y/50)*0.5;
+      angle += rotateSpeed;
+      if(y > window.innerHeight) y = -50;
+      if(x > window.innerWidth) x = 0;
+      if(x < 0) x = window.innerWidth;
+      petal.style.top = y + 'px';
+      petal.style.left = x + 'px';
+      petal.style.transform = `rotate(${angle}deg)`;
+      requestAnimationFrame(move);
+    }
+    move();
+  }
+
+  function showBouquet() {
+    // Hide the statement completely like yes/no page
+    const statement = document.getElementById('statement');
+    statement.style.display = 'none';
+
+    // Show bouquet
+    document.getElementById('bouquet').style.display = 'block';
+
+    // Play looping music
+    const song = document.getElementById('song');
+    song.currentTime = 0;
+    song.play().catch(()=>{ console.log("Autoplay blocked; click again to play."); });
+
+    // Start petals
+    startPetals();
+  }
+</script>
+
+</body>
+</html>
